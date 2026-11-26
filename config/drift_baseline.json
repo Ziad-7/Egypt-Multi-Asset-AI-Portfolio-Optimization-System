@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-06-29T19:59:41.331530+00:00",
+  "fingerprint": {
+    "schema_version": 1,
+    "per_asset": {
+      "EGX30": {
+        "mean_ann": 0.389022,
+        "vol_ann": 0.157548
+      },
+      "EGX100": {
+        "mean_ann": 0.42116,
+        "vol_ann": 0.146197
+      },
+      "Gold": {
+        "mean_ann": 0.362951,
+        "vol_ann": 0.222453
+      },
+      "TBills": {
+        "mean_ann": 0.221409,
+        "vol_ann": 0.000714
+      },
+      "EgyptiansRealEstateFund": {
+        "mean_ann": 0.280435,
+        "vol_ann": 0.44435
+      }
+    },
+    "corr_vs_egx30": {
+      "EGX100": 0.761791,
+      "Gold": -0.206519,
+      "TBills": -0.011565,
+      "EgyptiansRealEstateFund": -0.052714
+    }
+  },
+  "window": "last_504_rows_completed_returns"
+}

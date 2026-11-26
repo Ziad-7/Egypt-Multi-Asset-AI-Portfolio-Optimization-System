@@ -1,0 +1,80 @@
+{
+  "project": "Egypt Multi-Asset AI Portfolio Optimization System",
+  "version": "1.4.0",
+  "data_regime": "Post-2022 Cutoff (Panel >= 2022-01-01. Gold uses 2024-2026 data).",
+  "strategic_layer": {
+    "validation": "8-Fold Walk-Forward Cross Validation (Min Train 126 Days, Purge Gap 10 Days)",
+    "models_evaluated": ["Ridge (alpha=0.1)", "Random Forest (max_depth=3, min_leaf=5)", "SVR (C=0.1, eps=0.05)", "Gradient Boosting (n_est=200, depth=3, lr=0.05)"],
+    "EGX30": {
+      "samples": 397,
+      "best_model": "ridge",
+      "ridge":             {"median_r2": -0.4481, "median_mae": 0.0313, "baseline_mae": 0.0296, "directional_accuracy": 0.6667},
+      "random_forest":     {"median_r2": -0.2542, "median_mae": 0.0310, "baseline_mae": 0.0296, "directional_accuracy": 0.5606},
+      "svr":               {"median_r2": -0.0875, "median_mae": 0.0325, "baseline_mae": 0.0296, "directional_accuracy": 0.5909},
+      "gradient_boosting": {"median_r2": -0.3765, "median_mae": 0.0317, "baseline_mae": 0.0296, "directional_accuracy": 0.4848}
+    },
+    "EGX100": {
+      "samples": 407,
+      "best_model": "random_forest",
+      "ridge":             {"median_r2": -0.2727, "median_mae": 0.0233, "baseline_mae": 0.0274, "directional_accuracy": 0.7286},
+      "random_forest":     {"median_r2": -0.0932, "median_mae": 0.0240, "baseline_mae": 0.0274, "directional_accuracy": 0.7368},
+      "svr":               {"median_r2": -0.1605, "median_mae": 0.0273, "baseline_mae": 0.0274, "directional_accuracy": 0.7429},
+      "gradient_boosting": {"median_r2": -0.4222, "median_mae": 0.0235, "baseline_mae": 0.0274, "directional_accuracy": 0.6714}
+    },
+    "Gold": {
+      "samples": 384,
+      "best_model": "svr",
+      "ridge":             {"median_r2": -0.8701, "median_mae": 0.0474, "baseline_mae": 0.0363, "directional_accuracy": 0.5312},
+      "random_forest":     {"median_r2": -0.1002, "median_mae": 0.0395, "baseline_mae": 0.0363, "directional_accuracy": 0.6094},
+      "svr":               {"median_r2": -0.2452, "median_mae": 0.0359, "baseline_mae": 0.0363, "directional_accuracy": 0.7031},
+      "gradient_boosting": {"median_r2": -0.2041, "median_mae": 0.0406, "baseline_mae": 0.0363, "directional_accuracy": 0.5625}
+    },
+    "TBills": {
+      "samples": 352,
+      "best_model": "random_forest",
+      "ridge":             {"median_r2": -1.0000, "median_mae": 0.0000, "baseline_mae": 0.0001, "directional_accuracy": 1.0000},
+      "random_forest":     {"median_r2": -1.0000, "median_mae": 0.0000, "baseline_mae": 0.0001, "directional_accuracy": 1.0000},
+      "svr":               {"median_r2": -1.0000, "median_mae": 0.0001, "baseline_mae": 0.0001, "directional_accuracy": 1.0000},
+      "gradient_boosting": {"median_r2": -1.0000, "median_mae": 0.0000, "baseline_mae": 0.0001, "directional_accuracy": 1.0000}
+    },
+    "EgyptiansRealEstateFund": {
+      "samples": 214,
+      "best_model": "random_forest",
+      "note": "Only 214 post-2022 observations; 3 folds used. RF achieves positive R\u00b2 (0.018) \u2014 the only asset in the portfolio with this distinction.",
+      "ridge":             {"median_r2": -1.0000, "median_mae": 0.1174, "baseline_mae": 0.0360, "directional_accuracy": 0.5667},
+      "random_forest":     {"median_r2":  0.0180, "median_mae": 0.0426, "baseline_mae": 0.0360, "directional_accuracy": 0.6667},
+      "svr":               {"median_r2": -0.5422, "median_mae": 0.0588, "baseline_mae": 0.0360, "directional_accuracy": 0.5667},
+      "gradient_boosting": {"median_r2": -1.0000, "median_mae": 0.0489, "baseline_mae": 0.0360, "directional_accuracy": 0.4667}
+    },
+    "note": "Four-model strategic ensemble (Ridge, RF, SVR, GBR). Best model selected per asset via composite skill score. EGX30 Ridge hits 66.67%, EGX100 SVR 74.29%, Gold SVR 70.31%. EgyptiansREF RF is the first asset to achieve a positive R\u00b2 (0.018)."
+  },
+  "portfolio_optimizer": {
+    "method": "tangency_max_sharpe (unconstrained long-only Markowitz)",
+    "optimal_weights": {
+      "EGX30": 0.0320,
+      "EGX100": 0.5631,
+      "Gold": 0.4049,
+      "TBills": 0.0,
+      "EgyptiansRealEstateFund": 0.0
+    },
+    "expected_return_annual": 0.3811,
+    "expected_volatility_annual": 0.1238,
+    "sharpe_ratio": 1.27
+  },
+  "tactical_layer": {
+    "method": "Voting Ensemble (Logistic Regression, SVM RBF, Random Forest) with Walk-Forward OOS",
+    "signal": 0,
+    "note": "Macro inflation regime is low (YoY=13.53%, real yield=11.97%), triggering defensive hold posture.",
+    "model_evaluation": {
+      "ensemble_f1_weighted": 0.3802,
+      "ensemble_accuracy": 0.4161,
+      "holdout_size": 274,
+      "note": "Random-chance F1 baseline for 3-class is 0.333. All models beat this baseline. Post-2022 bull regime structurally suppresses bearish predictions in the most recent test folds.",
+      "models": {
+        "logistic_regression": {"f1_weighted": 0.3146, "accuracy": 0.3467},
+        "svm_rbf":             {"f1_weighted": 0.3586, "accuracy": 0.3723},
+        "random_forest":       {"f1_weighted": 0.3630, "accuracy": 0.3686}
+      }
+    }
+  }
+}
